@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Tập Gym Chuyên Nghiệp - Weekly Workout Plan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e8ba3 100%);
+            padding: 20px;
+            min-height: 100vh;
+            overflow-x: auto;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .week-container {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 15px;
+            width: 100%;
+            min-width: 1400px;
+        }
+
+        .day-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: fit-content;
+            max-height: 95vh;
+            overflow-y: auto;
+            border: 3px solid transparent;
+        }
+
+        .day-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border-color: #667eea;
+        }
+
+        .day-card.rest-day {
+            background: linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%);
+            opacity: 0.9;
+        }
+
+        .day-card.rest-day:hover {
+            border-color: #9e9e9e;
+        }
+
+        .day-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            text-align: center;
+        }
+
+        .day-card.rest-day .day-header {
+            border-bottom-color: #9e9e9e;
+        }
+
+        .day-name {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .day-type {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .day-card.rest-day .day-type {
+            background: linear-gradient(135deg, #9e9e9e 0%, #757575 100%);
+            box-shadow: 0 4px 15px rgba(158, 158, 158, 0.3);
+        }
+
+        .day-card.upper .day-type {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .day-card.lower .day-type {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .exercise-list {
+            list-style: none;
+            flex: 1;
+        }
+
+        .exercise-item {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            transition: all 0.2s ease;
+        }
+
+        .exercise-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .exercise-item.rest {
+            background: #e9ecef;
+            border-left-color: #9e9e9e;
+            text-align: center;
+            font-size: 1.3em;
+            padding: 40px 20px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .exercise-name {
+            font-weight: 600;
+            color: #1a1a1a;
+            font-size: 0.95em;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .exercise-sets {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-top: 4px;
+        }
+
+        .exercise-video {
+            width: 100%;
+            height: 120px;
+            border-radius: 10px;
+            margin-top: 8px;
+            overflow: hidden;
+            background: #000;
+            position: relative;
+        }
+
+        .exercise-video iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .video-placeholder:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: scale(1.05);
+        }
+
+        .section-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cardio-section {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 12px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .core-section {
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 12px;
+            border-left: 4px solid #17a2b8;
+        }
+
+        /* Scrollbar styling */
+        .day-card::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .day-card::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .day-card::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .day-card::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        @media (max-width: 1600px) {
+            .week-container {
+                min-width: 1200px;
+            }
+        }
+
+        @media (max-width: 1400px) {
+            .week-container {
+                grid-template-columns: repeat(4, 1fr);
+                min-width: 1000px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .week-container {
+                grid-template-columns: 1fr;
+                min-width: 100%;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💪 LỊCH TẬP GYM CHUYÊN NGHIỆP</h1>
+            <p>Chương trình tập luyện 7 ngày - Tất cả trên cùng một mặt phẳng</p>
+        </header>
+
+        <!-- 
+        ============================================
+        HƯỚNG DẪN CHÈN VIDEO YOUTUBE
+        ============================================
+        
+        Cách lấy VIDEO_ID từ link YouTube:
+        1. Copy link YouTube (ví dụ: https://www.youtube.com/watch?v=VIDEO_ID)
+        2. Lấy phần VIDEO_ID sau dấu "v="
+        3. Thay VIDEO_ID trong src="https://www.youtube.com/embed/VIDEO_ID?rel=0"
+        
+        Ví dụ:
+        - Link: https://www.youtube.com/watch?v=8iPEnov-lmU
+        - VIDEO_ID: 8iPEnov-lmU
+        - Code: <iframe src="https://www.youtube.com/embed/8iPEnov-lmU?rel=0" ...></iframe>
+        
+        Mỗi bài tập đã có comment riêng để bạn dễ tìm và thay thế video.
+        ============================================
+        -->
+        <div class="week-container">
+            <!-- THỨ 2 - UPPER -->
+            <div class="day-card upper">
+                <div class="day-header">
+                    <div class="day-name">Thứ 2</div>
+                    <div class="day-type">UPPER</div>
+                </div>
+                <ul class="exercise-list">
+                    <li class="exercise-item">
+                        <div class="exercise-name">💪 Incline DB Bench Press</div>
+                        <div class="exercise-sets">3×6–8</div>
+                        <!-- VIDEO: Incline DB Bench Press -->
+                        <!-- Cách chèn video: Lấy ID từ link YouTube (ví dụ: youtube.com/watch?v=VIDEO_ID) -->
+                        <!-- Thay VIDEO_ID trong src="https://www.youtube.com/embed/VIDEO_ID?rel=0" -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/8iPEnov-lmU?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">🏋️ Chest Supported Row</div>
+                        <div class="exercise-sets">3×6–8</div>
+                        <!-- VIDEO: Chest Supported Row - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/6kALZikXxLc?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">💪 DB Shoulder Press</div>
+                        <div class="exercise-sets">3×6–8</div>
+                        <!-- VIDEO: DB Shoulder Press - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/qEwKCR5JCog?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">💪 Wide-Grip Lat Pulldown</div>
+                        <div class="exercise-sets">2×8–10</div>
+                        <!-- VIDEO: Wide-Grip Lat Pulldown - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/CAwf7n6Luuc?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">💪 Cable Lateral Raise</div>
+                        <div class="exercise-sets">2×12–15</div>
+                        <!-- VIDEO: Cable Lateral Raise - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/3VcKaXpzqRo?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">💪 Tricep Pushdown</div>
+                        <div class="exercise-sets">2×8–12</div>
+                        <!-- VIDEO: Tricep Pushdown - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/6kALZikXxLc?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">💪 Incline DB Curl</div>
+                        <div class="exercise-sets">2×8–12</div>
+                        <!-- VIDEO: Incline DB Curl - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/soxrZlIl35U?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <div class="core-section">
+                        <div class="section-title">🧠 CORE (5–7 phút)</div>
+                        <li class="exercise-item">
+                            <div class="exercise-name">🔄 Hanging Leg Raise / Captain Chair</div>
+                            <div class="exercise-sets">3×8–12</div>
+                            <!-- VIDEO: Hanging Leg Raise / Captain Chair - Thay VIDEO_ID trong src -->
+                            <div class="exercise-video">
+                                <iframe src="https://www.youtube.com/embed/2kAMWQd1Z4U?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                        </li>
+                        <li class="exercise-item">
+                            <div class="exercise-name">🔄 Cable Crunch</div>
+                            <div class="exercise-sets">2×12–15</div>
+                            <!-- VIDEO: Cable Crunch - Thay VIDEO_ID trong src -->
+                            <div class="exercise-video">
+                                <iframe src="https://www.youtube.com/embed/GZbfZ1f4SW8?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                        </li>
+                    </div>
+                </ul>
+            </div>
+
+            <!-- THỨ 3 - LOWER -->
+            <div class="day-card lower">
+                <div class="day-header">
+                    <div class="day-name">Thứ 3</div>
+                    <div class="day-type">LOWER</div>
+                </div>
+                <ul class="exercise-list">
+                    <li class="exercise-item">
+                        <div class="exercise-name">🏋️ Squat</div>
+                        <div class="exercise-sets">3×6–8</div>
+                        <!-- VIDEO: Squat - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/Dy28eq2PjcM?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">🏋️ Romanian Deadlift (RDL)</div>
+                        <div class="exercise-sets">3×6–8</div>
+                        <!-- VIDEO: Romanian Deadlift (RDL) - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/_oyxCn2iSjU?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">🦵 Leg Press</div>
+                        <div class="exercise-sets">2×10</div>
+                        <!-- VIDEO: Leg Press - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/IZxyjW7MPJQ?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">🦵 Leg Curl Seated</div>
+                        <div class="exercise-sets">2×10–12</div>
+                        <!-- VIDEO: Leg Curl Seated - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/0tn5K9NlCfo?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">🦶 Standing Calf Raise</div>
+                        <div class="exercise-sets">3×12–15</div>
+                        <!-- VIDEO: Standing Calf Raise - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/3VcKaXpzqRo?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <div class="cardio-section">
+                        <div class="section-title">🫀 CARDIO SAU TẬP</div>
+                        <div class="exercise-name">🚶 Đi bộ dốc / 🚴 Xe đạp</div>
+                        <div class="exercise-sets">10–15 phút | Nhịp tim ~60–70% max</div>
+                        <div style="color: #dc3545; margin-top: 8px; font-weight: bold; font-size: 0.85em;">❌ Không chạy HIIT ngày này</div>
+                    </div>
+                </ul>
+            </div>
+
+            <!-- THỨ 4 - NGHỈ -->
+            <div class="day-card rest-day">
+                <div class="day-header">
+                    <div class="day-name">Thứ 4</div>
+                    <div class="day-type">NGHỈ</div>
+                </div>
+                <ul class="exercise-list">
+                    <li class="exercise-item rest">
+                        🛌 Nghỉ ngơi - Phục hồi
+                    </li>
+                </ul>
+            </div>
+
+            <!-- THỨ 5 - UPPER -->
+            <div class="day-card upper">
+                <div class="day-header">
+                    <div class="day-name">Thứ 5</div>
+                    <div class="day-type">UPPER</div>
+                </div>
+                <ul class="exercise-list">
+                    <li class="exercise-item">
+                        <div class="exercise-name">💪 Incline Smith Bench Press</div>
+                        <div class="exercise-sets">3×8–10</div>
+                        <!-- VIDEO: Incline Smith Bench Press - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/8iPEnov-lmU?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">🏋️ Seated Cable Row</div>
+                        <div class="exercise-sets">3×10–12</div>
+                        <!-- VIDEO: Seated Cable Row - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/GZbfZ1f4SW8?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">💪 Lat Pulldown (neutral grip)</div>
+                        <div class="exercise-sets">2×10–12</div>
+                        <!-- VIDEO: Lat Pulldown (neutral grip) - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/CAwf7n6Luuc?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">💪 Pec Deck / Cable Fly</div>
+                        <div class="exercise-sets">2×12–15</div>
+                        <!-- VIDEO: Pec Deck / Cable Fly - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/eozdVDA78K0?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">💪 Lateral Raise (DB hoặc Cable)</div>
+                        <div class="exercise-sets">3×12–15</div>
+                        <!-- VIDEO: Lateral Raise (DB hoặc Cable) - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/3VcKaXpzqRo?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">💪 Superset:</div>
+                        <div class="exercise-sets">Rope Pushdown — 2×12–15</div>
+                        <div class="exercise-sets">Cable Curl — 2×12–15</div>
+                        <!-- VIDEO: Superset (Rope Pushdown + Cable Curl) - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/soxrZlIl35U?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <div class="core-section">
+                        <div class="section-title">🧠 CORE</div>
+                        <li class="exercise-item">
+                            <div class="exercise-name">🔄 Decline Bench Leg Raise</div>
+                            <div class="exercise-sets">2×10–15</div>
+                            <!-- VIDEO: Decline Bench Leg Raise - Thay VIDEO_ID trong src -->
+                            <div class="exercise-video">
+                                <iframe src="https://www.youtube.com/embed/2kAMWQd1Z4U?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                        </li>
+                        <li class="exercise-item">
+                            <div class="exercise-name">🔄 Side Plank</div>
+                            <div class="exercise-sets">2×30–45s mỗi bên</div>
+                            <!-- VIDEO: Side Plank - Thay VIDEO_ID trong src -->
+                            <div class="exercise-video">
+                                <iframe src="https://www.youtube.com/embed/K2VljzCC16g?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                        </li>
+                    </div>
+                </ul>
+            </div>
+
+            <!-- THỨ 6 - LOWER -->
+            <div class="day-card lower">
+                <div class="day-header">
+                    <div class="day-name">Thứ 6</div>
+                    <div class="day-type">LOWER</div>
+                </div>
+                <ul class="exercise-list">
+                    <li class="exercise-item">
+                        <div class="exercise-name">🦵 Leg Press (feet high)</div>
+                        <div class="exercise-sets">3×10–12</div>
+                        <!-- VIDEO: Leg Press (feet high) - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/IZxyjW7MPJQ?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">🚶 Walking Lunge</div>
+                        <div class="exercise-sets">2×20 bước</div>
+                        <!-- VIDEO: Walking Lunge - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/3XD50UnvglQ?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">🦵 Leg Extension</div>
+                        <div class="exercise-sets">2×12–15</div>
+                        <!-- VIDEO: Leg Extension - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/YyvSfVjQeL0?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">🦵 Lying / Seated Leg Curl</div>
+                        <div class="exercise-sets">2×12–15</div>
+                        <!-- VIDEO: Lying / Seated Leg Curl - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/0tn5K9NlCfo?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">🦵 Hip Thrust / Glute Bridge</div>
+                        <div class="exercise-sets">2×10–12</div>
+                        <!-- VIDEO: Hip Thrust / Glute Bridge - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/771I4q7BkHI?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <li class="exercise-item">
+                        <div class="exercise-name">🦶 Seated Calf Raise</div>
+                        <div class="exercise-sets">2×15</div>
+                        <!-- VIDEO: Seated Calf Raise - Thay VIDEO_ID trong src -->
+                        <div class="exercise-video">
+                            <iframe src="https://www.youtube.com/embed/3VcKaXpzqRo?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </li>
+                    <div class="cardio-section">
+                        <div class="section-title">🫀 CARDIO</div>
+                        <div class="exercise-name">Chọn 1 trong 2:</div>
+                        <div class="exercise-sets">🚶 Đi bộ nhanh: 20 phút</div>
+                        <div class="exercise-sets">🚴 Xe đạp: 15–20 phút</div>
+                    </div>
+                </ul>
+            </div>
+
+            <!-- THỨ 7 - NGHỈ -->
+            <div class="day-card rest-day">
+                <div class="day-header">
+                    <div class="day-name">Thứ 7</div>
+                    <div class="day-type">NGHỈ</div>
+                </div>
+                <ul class="exercise-list">
+                    <li class="exercise-item rest">
+                        🛌 Nghỉ ngơi - Phục hồi
+                    </li>
+                </ul>
+            </div>
+
+            <!-- CHỦ NHẬT - NGHỈ -->
+            <div class="day-card rest-day">
+                <div class="day-header">
+                    <div class="day-name">Chủ Nhật</div>
+                    <div class="day-type">NGHỈ</div>
+                </div>
+                <ul class="exercise-list">
+                    <li class="exercise-item rest">
+                        🛌 Nghỉ ngơi - Phục hồi
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('💪 Lịch tập gym chuyên nghiệp đã được tải!');
+    </script>
+</body>
+</html>
